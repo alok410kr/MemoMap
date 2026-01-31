@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mapit/src/presentation/pages/create_note/create_note_view.dart';
+import 'package:memomap/src/presentation/pages/create_note/create_note_view.dart';
 import 'package:quick_actions/quick_actions.dart';
 
 class ShortcutService {

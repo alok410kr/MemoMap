@@ -25,7 +25,8 @@ class UserProvider extends ChangeNotifier {
   }
 
   // Method to set user details and save to SharedPreferences
-  void setUserDetails(String name, String email, String photoURL, int age) async {
+  void setUserDetails(
+      String name, String email, String photoURL, int age) async {
     _name = name;
     _email = email;
     _photoURL = photoURL;
@@ -51,5 +52,20 @@ class UserProvider extends ChangeNotifier {
     _photoURL = prefs.getString(_photoURLKey);
     _age = prefs.getInt(_ageKey);
     notifyListeners();
+  }
+
+  // Method to clear user data on logout
+  Future<void> clearUser() async {
+    _name = null;
+    _email = null;
+    _photoURL = null;
+    _age = null;
+    notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_nameKey);
+    await prefs.remove(_emailKey);
+    await prefs.remove(_photoURLKey);
+    await prefs.remove(_ageKey);
   }
 }

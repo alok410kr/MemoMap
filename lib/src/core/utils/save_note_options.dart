@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:location/location.dart';
-import 'package:mapit/src/domain/entities/note.dart';
-import 'package:mapit/src/domain/entities/task.dart';
-import 'package:mapit/src/presentation/providers/note_provider.dart';
+import 'package:memomap/src/domain/entities/note.dart';
+import 'package:memomap/src/domain/entities/task.dart';
+import 'package:memomap/src/presentation/providers/note_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
@@ -43,13 +43,11 @@ class NoteUtils {
         try {
           final freshNote = noteProvider.notes
               .firstWhere((n) => n.noteId == existingNote.noteId);
-          // Preserve location from provider if current locationData is empty
-          if (finalLatitude == 0.0 && finalLongitude == 0.0) {
-            finalLatitude = freshNote.latitude;
-            finalLongitude = freshNote.longitude;
-            finalAddress =
-                freshNote.address.isNotEmpty ? freshNote.address : address;
-          }
+          // ALWAYS use the fresh location from provider - this is updated when user changes location
+          finalLatitude = freshNote.latitude;
+          finalLongitude = freshNote.longitude;
+          finalAddress =
+              freshNote.address.isNotEmpty ? freshNote.address : address;
           // Always preserve label from provider
           finalLabel = freshNote.label;
         } catch (e) {
@@ -58,7 +56,7 @@ class NoteUtils {
       }
 
       // Generate unique ID for new notes
-      final String noteId = existingNote?.noteId ?? 
+      final String noteId = existingNote?.noteId ??
           'note_${DateTime.now().millisecondsSinceEpoch}_${titleController.text.hashCode}';
 
       _logger.i('💾 SAVING NOTE');
@@ -79,6 +77,7 @@ class NoteUtils {
         isPinned: existingNote?.isPinned ?? false,
         reminderTime: existingNote?.reminderTime ?? DateTime.now(),
         isSilent: existingNote?.isSilent ?? false,
+        imagePaths: existingNote?.imagePaths ?? [], // Preserve image paths
       );
 
       String savedNoteId;
@@ -128,6 +127,7 @@ class NoteUtils {
           isPinned: currentNote.isPinned,
           reminderTime: currentNote.reminderTime,
           isSilent: currentNote.isSilent,
+          imagePaths: currentNote.imagePaths, // Preserve image paths
         );
         noteProvider.updateNote(noteIndex, updatedNote);
         _logger.i('Note updated successfully: ${updatedNote.noteId}');
@@ -153,14 +153,16 @@ class NoteUtils {
 
     _logger.i('📝 UPDATE NOTE LOCATION');
     _logger.i('   🆔 Note ID: $noteId');
-    _logger.i('   📍 Location: ${locationData.latitude}, ${locationData.longitude}');
+    _logger.i(
+        '   📍 Location: ${locationData.latitude}, ${locationData.longitude}');
     _logger.i('   📮 Address: $address');
 
     _updateNoteField(context, noteId, (note) {
       note.latitude = locationData.latitude;
       note.longitude = locationData.longitude;
       note.address = address ?? note.address;
-      _logger.i('   ✅ Note updated - Title: ${note.title}, Address: ${note.address}, Lat: ${note.latitude}, Long: ${note.longitude}');
+      _logger.i(
+          '   ✅ Note updated - Title: ${note.title}, Address: ${note.address}, Lat: ${note.latitude}, Long: ${note.longitude}');
     });
   }
 

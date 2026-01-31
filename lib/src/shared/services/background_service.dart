@@ -13,11 +13,13 @@ class BackgroundServiceManager {
     await service.configure(
       androidConfiguration: AndroidConfiguration(
         onStart: _onStart,
-        autoStart: true,
-        isForegroundMode: true,
+        autoStart: false, // Don't auto-start - only start when needed
+        isForegroundMode:
+            false, // Run as background service - no persistent notification
+        autoStartOnBoot: false, // Don't start on device boot
       ),
       iosConfiguration: IosConfiguration(
-        autoStart: true,
+        autoStart: false,
         onForeground: _onStart,
         onBackground: _onIosBackground,
       ),
@@ -58,16 +60,18 @@ class BackgroundServiceManager {
 
   static void _startPeriodicTask(ServiceInstance service) {
     Timer.periodic(const Duration(seconds: 1), (timer) async {
-      if (service is AndroidServiceInstance && await service.isForegroundService()) {
+      if (service is AndroidServiceInstance &&
+          await service.isForegroundService()) {
         _updateForegroundNotification(service);
       }
     });
   }
 
-  static void _updateForegroundNotification(AndroidServiceInstance service) async {
+  static void _updateForegroundNotification(
+      AndroidServiceInstance service) async {
     final deviceInfo = DeviceInfoPlugin();
     String? device;
-    
+
     if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
       device = androidInfo.model;
@@ -77,7 +81,7 @@ class BackgroundServiceManager {
     }
 
     service.setForegroundNotificationInfo(
-      title: "MapIT is Running",
+      title: "MemoMap is Running",
       content: "Ready to provide location-based notes",
     );
   }

@@ -1,4 +1,4 @@
-import 'package:mapit/src/domain/entities/task.dart';
+import 'package:memomap/src/domain/entities/task.dart';
 
 class Note {
   final String noteId;
@@ -12,6 +12,7 @@ class Note {
   bool isPinned;
   DateTime reminderTime;
   bool isSilent;
+  List<String> imagePaths; // Added for photo support
 
   Note({
     required this.noteId,
@@ -25,6 +26,7 @@ class Note {
     required this.isPinned,
     required this.reminderTime,
     required this.isSilent,
+    this.imagePaths = const [],
   });
 
   Note copyWith({
@@ -39,6 +41,7 @@ class Note {
     bool? isPinned,
     DateTime? reminderTime,
     bool? isSilent,
+    List<String>? imagePaths,
   }) {
     return Note(
       noteId: noteId ?? this.noteId,
@@ -52,6 +55,7 @@ class Note {
       isPinned: isPinned ?? this.isPinned,
       reminderTime: reminderTime ?? this.reminderTime,
       isSilent: isSilent ?? this.isSilent,
+      imagePaths: imagePaths ?? this.imagePaths,
     );
   }
 
@@ -68,6 +72,9 @@ class Note {
       isPinned: json['isPinned'] ?? false,
       reminderTime: DateTime.parse(json['reminderTime']),
       isSilent: json['isSilent'] ?? false,
+      imagePaths: json['imagePaths'] != null 
+          ? List<String>.from(json['imagePaths']) 
+          : [],
     );
   }
 
@@ -84,6 +91,7 @@ class Note {
       'isPinned': isPinned,
       'reminderTime': reminderTime.toIso8601String(),
       'isSilent': isSilent,
+      'imagePaths': imagePaths,
     };
   }
 }

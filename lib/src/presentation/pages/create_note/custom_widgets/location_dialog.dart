@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:mapit/src/domain/entities/note.dart';
-import 'package:mapit/src/presentation/pages/add_location/add_location_view.dart';
+import 'package:memomap/src/domain/entities/note.dart';
+import 'package:memomap/src/presentation/pages/add_location/add_location_view.dart';
 import 'package:provider/provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -36,6 +36,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
     final noteProvider = Provider.of<NoteProvider>(context, listen: true);
     final settingsProvider =
         Provider.of<AppSettingsProvider>(context, listen: false);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     double radius = 500; // Default radius
 
     Note? localNote;
@@ -92,9 +93,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF1B2838) : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,8 +120,8 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
               Expanded(
                 child: Text(
                   widget.note != null ? 'Note Location' : 'Add Location',
-                  style: const TextStyle(
-                    color: Color(0xFF1A1A2E),
+                  style: TextStyle(
+                    color: isDarkMode ? Colors.white : const Color(0xFF1A1A2E),
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                   ),
@@ -137,8 +138,13 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
               gradient: hasLocation
                   ? const LinearGradient(
                       colors: [Color(0xFF156FEE), Color(0xFF1E88E5)])
-                  : LinearGradient(
-                      colors: [Colors.grey[200]!, Colors.grey[300]!]),
+                  : (isDarkMode
+                      ? LinearGradient(colors: [
+                          const Color(0xFF2D3F50),
+                          const Color(0xFF3D4F60)
+                        ])
+                      : LinearGradient(
+                          colors: [Colors.grey[200]!, Colors.grey[300]!])),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -152,7 +158,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
                   ),
                   child: Icon(
                     hasLocation ? Icons.place : Icons.add_location_alt_outlined,
-                    color: hasLocation ? Colors.white : Colors.grey[600],
+                    color: hasLocation
+                        ? Colors.white
+                        : (isDarkMode ? Colors.grey[400] : Colors.grey[600]),
                     size: 20,
                   ),
                 ),
@@ -161,7 +169,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
                   child: Text(
                     _currentAddress,
                     style: TextStyle(
-                      color: hasLocation ? Colors.white : Colors.grey[600],
+                      color: hasLocation
+                          ? Colors.white
+                          : (isDarkMode ? Colors.grey[400] : Colors.grey[600]),
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                     ),
@@ -179,10 +189,10 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
             onTap: () async {
               print('🗺️ LOCATION DIALOG - Change Location Tapped');
               print('   🆔 Note ID: ${widget.note?.noteId}');
-              
+
               if (widget.note != null) {
                 print('   ✅ Note exists, opening map screen');
-                
+
                 // Navigate to map screen WITHOUT closing the bottom sheet yet
                 final result = await Navigator.push(
                   context,
@@ -193,14 +203,15 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
                     ),
                   ),
                 );
-                
+
                 print('   🔙 Returned from map screen');
-                
+
                 // After returning from map, close the bottom sheet
                 // This will trigger the parent CreateNoteScreen to rebuild with fresh data
                 if (mounted) {
                   print('   ✅ Closing location dialog with result=true');
-                  Navigator.pop(context, true); // Pass true to indicate location was updated
+                  Navigator.pop(context,
+                      true); // Pass true to indicate location was updated
                 }
               } else {
                 print('   ❌ No note exists, showing error');
@@ -245,10 +256,10 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
           const SizedBox(height: 24),
 
           // Priority Section
-          const Text(
+          Text(
             'Priority Level',
             style: TextStyle(
-              color: Color(0xFF1A1A2E),
+              color: isDarkMode ? Colors.white : const Color(0xFF1A1A2E),
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -256,11 +267,13 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
           const SizedBox(height: 12),
           Row(
             children: [
-              _buildPriorityChip('Low', 0, const Color(0xFF4CAF50)),
+              _buildPriorityChip('Low', 0, const Color(0xFF4CAF50), isDarkMode),
               const SizedBox(width: 8),
-              _buildPriorityChip('Medium', 1, const Color(0xFFFFA726)),
+              _buildPriorityChip(
+                  'Medium', 1, const Color(0xFFFFA726), isDarkMode),
               const SizedBox(width: 8),
-              _buildPriorityChip('Urgent', 2, const Color(0xFFEF5350)),
+              _buildPriorityChip(
+                  'Urgent', 2, const Color(0xFFEF5350), isDarkMode),
             ],
           ),
           const SizedBox(height: 20),
@@ -269,17 +282,19 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: isDarkMode ? const Color(0xFF2D3F50) : Colors.grey[100],
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                Icon(Icons.radar, color: Colors.grey[600], size: 20),
+                Icon(Icons.radar,
+                    color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                    size: 20),
                 const SizedBox(width: 10),
                 Text(
                   'Remind within ${radius.round()} meters of location',
                   style: TextStyle(
-                    color: Colors.grey[700],
+                    color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -293,7 +308,8 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
     );
   }
 
-  Widget _buildPriorityChip(String label, int value, Color color) {
+  Widget _buildPriorityChip(
+      String label, int value, Color color, bool isDarkMode) {
     final isSelected = _priorityValue == value;
     return Expanded(
       child: GestureDetector(
@@ -309,10 +325,14 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? color : Colors.grey[100],
+            color: isSelected
+                ? color
+                : (isDarkMode ? const Color(0xFF2D3F50) : Colors.grey[100]),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? color : Colors.grey[300]!,
+              color: isSelected
+                  ? color
+                  : (isDarkMode ? const Color(0xFF3D4F60) : Colors.grey[300]!),
               width: 1.5,
             ),
           ),
@@ -320,7 +340,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet> {
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.grey[700],
+                color: isSelected
+                    ? Colors.white
+                    : (isDarkMode ? Colors.grey[300] : Colors.grey[700]),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

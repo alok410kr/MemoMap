@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:mapit/src/core/utils/save_note_options.dart';
-import 'package:mapit/src/domain/entities/note.dart';
-import 'package:mapit/src/presentation/providers/note_provider.dart';
+import 'package:memomap/src/core/utils/save_note_options.dart';
+import 'package:memomap/src/domain/entities/note.dart';
+import 'package:memomap/src/presentation/providers/note_provider.dart';
 import 'package:provider/provider.dart';
 
 class MapScreen extends StatefulWidget {
@@ -123,6 +123,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final noteProvider = Provider.of<NoteProvider>(context, listen: false);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     Note? localNote;
     try {
       localNote =
@@ -133,18 +134,29 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
+        backgroundColor: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(
+            Icons.arrow_back,
+            color: isDarkMode ? Colors.grey[300] : Colors.black87,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Select Location',
           style: TextStyle(
-            color: Colors.black87,
+            color: isDarkMode ? Colors.white : Colors.black87,
             fontSize: 18,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            color:
+                isDarkMode ? const Color(0xFF1B2838) : const Color(0xFFE4E7EC),
+            height: 1,
           ),
         ),
         actions: [

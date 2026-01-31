@@ -17,7 +17,8 @@ class TopBar extends StatefulWidget implements PreferredSizeWidget {
   final LocationData locationData;
 
   const TopBar(this.titleController, this.descriptionController, this.tasks,
-      this.note, this.address, this.locationData, {super.key});
+      this.note, this.address, this.locationData,
+      {super.key});
 
   @override
   _TopBarState createState() => _TopBarState();
@@ -29,15 +30,29 @@ class TopBar extends StatefulWidget implements PreferredSizeWidget {
 class _TopBarState extends State<TopBar> {
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       height: 78,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        border: Border(
+          bottom: BorderSide(
+            color:
+                isDarkMode ? const Color(0xFF1B2838) : const Color(0xFFE4E7EC),
+            width: 1,
+          ),
+        ),
+      ),
       child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.arrow_back),
+            icon: Icon(
+              Icons.arrow_back,
+              color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
+            ),
             onPressed: () {
               ActionButtonUtils.backButtonAction(
                   context,
@@ -52,7 +67,7 @@ class _TopBarState extends State<TopBar> {
           Expanded(
             child: Container(
               height: 25,
-              color: Colors.white,
+              color: Colors.transparent,
             ),
           ),
           Row(
@@ -70,7 +85,7 @@ class _TopBarState extends State<TopBar> {
                     widget.address,
                     widget.locationData,
                   );
-                  
+
                   if (savedId.isNotEmpty) {
                     // Navigate to home screen
                     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -87,7 +102,10 @@ class _TopBarState extends State<TopBar> {
               ),
               SizedBox(width: 8),
               IconButton(
-                icon: Icon(Icons.share),
+                icon: Icon(
+                  Icons.share,
+                  color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
+                ),
                 onPressed: () {
                   final noteContent = _buildNoteContent(
                       widget.titleController.text,
@@ -99,24 +117,39 @@ class _TopBarState extends State<TopBar> {
               SizedBox(width: 8),
               IconButton(
                 icon: (widget.note != null && widget.note!.isPinned)
-                    ? Icon(Icons.push_pin)
-                    : Icon(Icons.push_pin_outlined),
+                    ? Icon(
+                        Icons.push_pin,
+                        color: const Color(0xFF156FEE),
+                      )
+                    : Icon(
+                        Icons.push_pin_outlined,
+                        color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
+                      ),
                 onPressed: () {
                   if (widget.note != null) {
                     ActionButtonUtils.pinButtonAction(
                         widget.note!, context.read<NoteProvider>());
                     setState(() {});
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Save the note first to pin it')),
+                    );
                   }
                 },
               ),
               SizedBox(width: 8),
               IconButton(
-                icon: Icon(Icons.more_vert),
+                icon: Icon(
+                  Icons.more_vert,
+                  color: isDarkMode ? Colors.grey[300] : Colors.grey[700],
+                ),
                 onPressed: () {
                   if (widget.note != null) {
                     ActionButtonUtils.showOptions(
                         context, context.read<NoteProvider>(), widget.note!);
                     setState(() {});
+                  } else {
+                    _showNewNoteOptions(context);
                   }
                 },
               ),
@@ -124,6 +157,93 @@ class _TopBarState extends State<TopBar> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showNewNoteOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  'Note Options',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading:
+                    Icon(Icons.camera_alt_outlined, color: Color(0xFF156FEE)),
+                title: Text('Add Photo'),
+                subtitle: Text('Save the note first to add photos'),
+                enabled: false,
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: [
+                          Icon(Icons.info_outline, color: Colors.white),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                                'Please save the note first before adding photos'),
+                          ),
+                        ],
+                      ),
+                      backgroundColor: Colors.orange,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading:
+                    Icon(Icons.add_alarm_outlined, color: Color(0xFF156FEE)),
+                title: Text('Time Reminder'),
+                subtitle: Text('Save the note first to set reminders'),
+                enabled: false,
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: [
+                          Icon(Icons.info_outline, color: Colors.white),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                                'Please save the note first before setting a reminder'),
+                          ),
+                        ],
+                      ),
+                      backgroundColor: Colors.orange,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -147,4 +267,3 @@ class _TopBarState extends State<TopBar> {
     return contentBuffer.toString();
   }
 }
-

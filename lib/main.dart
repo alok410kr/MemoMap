@@ -17,6 +17,7 @@ import 'src/presentation/pages/create_note/create_note_view.dart';
 import 'src/presentation/providers/note_provider.dart';
 import 'src/presentation/providers/settings_provider.dart';
 import 'src/presentation/providers/user_provider.dart';
+import 'src/presentation/providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,18 +26,35 @@ void main() async {
   initPlatformState();
   createShortcut();
   handleShortcut();
-  await initializeService();
+
+  // Stop any existing background service to remove persistent notification
+  final service = FlutterBackgroundService();
+  if (await service.isRunning()) {
+    service.invoke('stopService');
+  }
+
   await AwesomeNotifications().initialize(
     null,
     [
       NotificationChannel(
         channelKey: 'geofence_channel',
-        channelName: 'Geofence Channel',
-        channelDescription: 'Channel for geofence notifications',
+        channelName: 'Location Reminders',
+        channelDescription: 'Notifications for location-based reminders',
         defaultColor: Colors.green,
         ledColor: Colors.green,
         playSound: true,
         enableVibration: true,
+        importance: NotificationImportance.High,
+      ),
+      NotificationChannel(
+        channelKey: 'reminder_channel',
+        channelName: 'Time Reminders',
+        channelDescription: 'Notifications for time-based reminders',
+        defaultColor: const Color(0xFFFF9800),
+        ledColor: const Color(0xFFFF9800),
+        playSound: true,
+        enableVibration: true,
+        importance: NotificationImportance.High,
       ),
     ],
     channelGroups: [
@@ -47,7 +65,8 @@ void main() async {
     ],
     debug: false,
   );
-  bool isAllowedNotification = await AwesomeNotifications().isNotificationAllowed();
+  bool isAllowedNotification =
+      await AwesomeNotifications().isNotificationAllowed();
   if (!isAllowedNotification) {
     await AwesomeNotifications().requestPermissionToSendNotifications();
   }
@@ -56,6 +75,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Initialize background service with foreground mode disabled
   await initializeService();
 
   runApp(
@@ -64,12 +84,22 @@ void main() async {
         ChangeNotifierProvider(create: (_) => NoteProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => AppSettingsProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        home: Scaffold(
-          body: LoginScreen(),
-        ),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, child) {
+          return MaterialApp(
+            navigatorKey: navigatorKey,
+            theme: themeProvider.lightTheme,
+            darkTheme: themeProvider.darkTheme,
+            themeMode:
+                themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(
+              body: LoginScreen(),
+            ),
+          );
+        },
       ),
     ),
   );
@@ -106,11 +136,12 @@ Future<void> initializeService() async {
   await service.configure(
     androidConfiguration: AndroidConfiguration(
       onStart: onStart,
-      autoStart: true,
-      isForegroundMode: true,
+      autoStart: false, // Don't auto-start - prevents persistent notification
+      isForegroundMode: false, // Run as background service, not foreground
+      autoStartOnBoot: false, // Don't start on device boot
     ),
     iosConfiguration: IosConfiguration(
-      autoStart: true,
+      autoStart: false,
       onForeground: onStart,
       onBackground: onIosBackground,
     ),
@@ -157,7 +188,7 @@ void onStart(ServiceInstance service) async {
         }
 
         service.setForegroundNotificationInfo(
-          title: "MapIT is Running",
+          title: "MemoMap is Running",
           content: "Ready to provide location-based notes",
         );
       }

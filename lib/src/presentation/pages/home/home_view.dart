@@ -45,11 +45,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return SafeArea(
       top: true,
       bottom: true,
       child: Scaffold(
         key: locationService.scaffoldKey,
+        backgroundColor:
+            isDarkMode ? const Color(0xFF0D1B2A) : const Color(0xFFF5F7FA),
         appBar: TopBar(scaffoldKey: locationService.scaffoldKey),
         body: _currentTab == TabItem.notes ? _buildNotesList() : MapPage(),
         drawer: NavDrawer(),
@@ -60,6 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildNotesList() {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Consumer<NoteProvider>(
       builder: (context, noteProvider, child) {
         final notes = noteProvider.notes;
@@ -68,13 +74,17 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.note_add, size: 64, color: Colors.grey[400]),
+                Icon(
+                  Icons.note_add,
+                  size: 64,
+                  color: isDarkMode ? Colors.grey[600] : Colors.grey[400],
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'No notes yet',
                   style: TextStyle(
                     fontSize: 18,
-                    color: Colors.grey[600],
+                    color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -83,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Tap + to create your first note',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[500],
+                    color: isDarkMode ? Colors.grey[500] : Colors.grey[500],
                   ),
                 ),
               ],
@@ -91,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
         return ListView.builder(
+          padding: const EdgeInsets.only(top: 8),
           itemCount: notes.length,
           itemBuilder: (context, index) {
             final Note note = notes[index];
@@ -111,20 +122,42 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  BottomNavigationBar buildBottomNavigationBar() {
-    return BottomNavigationBar(
-      currentIndex: _currentTab.index,
-      onTap: (index) => _selectTab(TabItem.values[index]),
-      items: const [
-        BottomNavigationBarItem(
-          icon: Icon(Icons.note),
-          label: 'Notes',
+  Widget buildBottomNavigationBar() {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        border: Border(
+          top: BorderSide(
+            color:
+                isDarkMode ? const Color(0xFF1B2838) : const Color(0xFFE4E7EC),
+            width: 1,
+          ),
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.map),
-          label: 'Map',
-        ),
-      ],
+      ),
+      child: BottomNavigationBar(
+        currentIndex: _currentTab.index,
+        onTap: (index) => _selectTab(TabItem.values[index]),
+        backgroundColor: isDarkMode ? const Color(0xFF0D1B2A) : Colors.white,
+        selectedItemColor: const Color(0xFF156FEE),
+        unselectedItemColor: isDarkMode ? Colors.grey[500] : Colors.grey[600],
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.note_outlined),
+            activeIcon: Icon(Icons.note),
+            label: 'Notes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.map_outlined),
+            activeIcon: Icon(Icons.map),
+            label: 'Map',
+          ),
+        ],
+      ),
     );
   }
 }

@@ -34,15 +34,27 @@ class LocationButton extends StatelessWidget {
         final bool hasAddress = displayAddress.isNotEmpty &&
             displayAddress != 'No Location Selected';
 
+        final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDarkMode ? const Color(0xFF1B2838) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border: Border(
+              top: BorderSide(
+                color: isDarkMode
+                    ? const Color(0xFF2D3F50)
+                    : const Color(0xFFE4E7EC),
+                width: 1,
+              ),
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: isDarkMode
+                    ? Colors.black.withOpacity(0.3)
+                    : Colors.black.withOpacity(0.08),
                 blurRadius: 20,
                 offset: const Offset(0, -4),
               ),
@@ -78,7 +90,7 @@ class LocationButton extends StatelessWidget {
                       Text(
                         'Add Location',
                         style: TextStyle(
-                          color: Colors.grey[800],
+                          color: isDarkMode ? Colors.white : Colors.grey[800],
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -87,7 +99,8 @@ class LocationButton extends StatelessWidget {
                       Text(
                         'Tap to set reminder location',
                         style: TextStyle(
-                          color: Colors.grey[500],
+                          color:
+                              isDarkMode ? Colors.grey[400] : Colors.grey[500],
                           fontSize: 12,
                         ),
                       ),
@@ -103,7 +116,7 @@ class LocationButton extends StatelessWidget {
                       Text(
                         displayAddress,
                         style: TextStyle(
-                          color: Colors.grey[800],
+                          color: isDarkMode ? Colors.white : Colors.grey[800],
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -114,7 +127,8 @@ class LocationButton extends StatelessWidget {
                       Text(
                         'Tap to change location',
                         style: TextStyle(
-                          color: Colors.grey[500],
+                          color:
+                              isDarkMode ? Colors.grey[400] : Colors.grey[500],
                           fontSize: 12,
                         ),
                       ),
@@ -142,7 +156,7 @@ class LocationButton extends StatelessWidget {
               const SizedBox(width: 8),
               Icon(
                 Icons.chevron_right_rounded,
-                color: Colors.grey[400],
+                color: isDarkMode ? Colors.grey[500] : Colors.grey[400],
                 size: 24,
               ),
             ],

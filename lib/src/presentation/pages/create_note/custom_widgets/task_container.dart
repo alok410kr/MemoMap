@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mapit/src/domain/entities/task.dart';
-import 'package:mapit/src/domain/entities/note.dart';
+import 'package:memomap/src/domain/entities/task.dart';
+import 'package:memomap/src/domain/entities/note.dart';
 
 class TaskContainer extends StatefulWidget {
   final TextEditingController titleController;
@@ -35,15 +35,22 @@ class _TaskContainerState extends State<TaskContainer> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1B2838) : Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF2D3F50) : Colors.transparent,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: isDarkMode
+                ? Colors.black.withOpacity(0.2)
+                : Colors.black.withOpacity(0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -64,17 +71,21 @@ class _TaskContainerState extends State<TaskContainer> {
                 borderRadius: BorderRadius.circular(5),
               ),
               activeColor: const Color(0xFF156FEE),
-              side: BorderSide(color: Colors.grey[400]!, width: 1.5),
+              side: BorderSide(
+                color: isDarkMode ? Colors.grey[500]! : Colors.grey[400]!,
+                width: 1.5,
+              ),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
               onChanged: widget.onTextChanged,
+              enabled: true, // Always enabled
               decoration: InputDecoration(
                 hintText: 'Add a task...',
                 hintStyle: TextStyle(
-                  color: Colors.grey[400],
+                  color: isDarkMode ? Colors.grey[500] : Colors.grey[400],
                   fontSize: 15,
                 ),
                 border: InputBorder.none,
@@ -83,8 +94,8 @@ class _TaskContainerState extends State<TaskContainer> {
               controller: _textEditingController,
               style: TextStyle(
                 color: widget.task.isCompleted
-                    ? Colors.grey[400]
-                    : Colors.grey[800],
+                    ? (isDarkMode ? Colors.grey[500] : Colors.grey[400])
+                    : (isDarkMode ? Colors.grey[300] : Colors.grey[800]),
                 fontSize: 15,
                 decoration:
                     widget.task.isCompleted ? TextDecoration.lineThrough : null,
